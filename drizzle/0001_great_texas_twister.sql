@@ -1,0 +1,22 @@
+CREATE TABLE `videos` (
+	`id` int AUTO_INCREMENT NOT NULL,
+	`userId` int NOT NULL,
+	`generationType` enum('text-to-video','image-to-video') NOT NULL,
+	`prompt` text NOT NULL,
+	`negativePrompt` text,
+	`aspectRatio` varchar(10),
+	`duration` varchar(10) NOT NULL,
+	`resolution` varchar(10) NOT NULL DEFAULT '720p',
+	`generateAudio` boolean NOT NULL DEFAULT true,
+	`seed` int,
+	`enhancePrompt` boolean DEFAULT true,
+	`autoFix` boolean DEFAULT true,
+	`referenceImages` text,
+	`status` enum('pending','processing','completed','failed') NOT NULL DEFAULT 'pending',
+	`falRequestId` varchar(255),
+	`videoUrl` text,
+	`errorMessage` text,
+	`createdAt` timestamp NOT NULL DEFAULT (now()),
+	`completedAt` timestamp,
+	CONSTRAINT `videos_id` PRIMARY KEY(`id`)
+);

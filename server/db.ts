@@ -1,11 +1,10 @@
-import { eq } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, videos, InsertVideo, Video } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
@@ -89,4 +88,49 @@ export async function getUser(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+// Video query helpers
+export async function createVideo(video: InsertVideo): Promise<Video> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  const result = await db.insert(videos).values(video);
+  const insertedId = Number(result[0].insertId);
+  
+  const inserted = await db.select().from(videos).where(eq(videos.id, insertedId)).limit(1);
+  return inserted[0];
+}
+
+export async function updateVideoStatus(
+  id: number,
+  status: Video["status"],
+  updates: Partial<Pick<Video, "videoUrl" | "errorMessage" | "completedAt" | "falRequestId">>
+): Promise<void> {
+  const db = await getDb();
+  if (!db) {
+    throw new Error("Database not available");
+  }
+
+  await db.update(videos).set({ status, ...updates }).where(eq(videos.id, id));
+}
+
+export async function getUserVideos(userId: number): Promise<Video[]> {
+  const db = await getDb();
+  if (!db) {
+    return [];
+  }
+
+  return db.select().from(videos).where(eq(videos.userId, userId)).orderBy(desc(videos.createdAt));
+}
+
+export async function getVideoById(id: number): Promise<Video | undefined> {
+  const db = await getDb();
+  if (!db) {
+    return undefined;
+  }
+
+  const result = await db.select().from(videos).where(eq(videos.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+

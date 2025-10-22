@@ -1,20 +1,10 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, boolean } from "drizzle-orm/mysql-core";
 
 /**
  * Core user table backing auth flow.
- * Extend this file with additional tables as your product grows.
- * Columns use camelCase to match both database fields and generated types.
  */
 export const users = mysqlTable("users", {
-  /**
-   * Surrogate primary key. Auto-incremented numeric value managed by the database.
-   * Use this for relations between tables.
-   */
   id: int("id").autoincrement().primaryKey(),
-  /**
-   * Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user.
-   * This mirrors the Manus account and should be used for authentication lookups.
-   */
   openId: varchar("openId", { length: 64 }).notNull().unique(),
   name: text("name"),
   email: varchar("email", { length: 320 }),
@@ -28,4 +18,43 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+/**
+ * Video generation requests and results
+ */
+export const videos = mysqlTable("videos", {
+  id: int("id").autoincrement().primaryKey(),
+  userId: int("userId").notNull(),
+  
+  // Generation type and parameters
+  generationType: mysqlEnum("generationType", ["text-to-video", "image-to-video"]).notNull(),
+  prompt: text("prompt").notNull(),
+  negativePrompt: text("negativePrompt"),
+  
+  // Video settings
+  aspectRatio: varchar("aspectRatio", { length: 10 }),
+  duration: varchar("duration", { length: 10 }).notNull(),
+  resolution: varchar("resolution", { length: 10 }).notNull().default("720p"),
+  generateAudio: boolean("generateAudio").notNull().default(true),
+  
+  // Advanced settings
+  seed: int("seed"),
+  enhancePrompt: boolean("enhancePrompt").default(true),
+  autoFix: boolean("autoFix").default(true),
+  
+  // Reference images (for image-to-video)
+  referenceImages: text("referenceImages"), // JSON array of URLs
+  
+  // Generation status and results
+  status: mysqlEnum("status", ["pending", "processing", "completed", "failed"]).notNull().default("pending"),
+  falRequestId: varchar("falRequestId", { length: 255 }),
+  videoUrl: text("videoUrl"),
+  errorMessage: text("errorMessage"),
+  
+  // Metadata
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  completedAt: timestamp("completedAt"),
+});
+
+export type Video = typeof videos.$inferSelect;
+export type InsertVideo = typeof videos.$inferInsert;
+
