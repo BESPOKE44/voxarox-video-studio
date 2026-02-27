@@ -3,8 +3,8 @@
  * Handles both text-to-video and image-to-video generation using Veo 3/3.1
  */
 
-const FAL_API_KEY = "969a9bdd-53f6-4420-940d-a71a9daeaf0c:4edb284e935af6d3bae6d13cdb565146";
-const FAL_API_BASE = "https://queue.fal.run";
+const FAL_API_KEY = process.env.FAL_API_KEY ?? "";
+const FAL_API_BASE = process.env.FAL_API_BASE ?? "https://queue.fal.run";
 
 export type TextToVideoParams = {
   prompt: string;

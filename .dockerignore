@@ -2,7 +2,8 @@ node_modules
 dist
 .git
 .env
-.env.local
+.env.*
+!.env.example
 *.log
 npm-debug.log*
 pnpm-debug.log*
@@ -13,4 +14,5 @@ coverage
 *.swp
 *.swo
 .cache
-
+VoxaroxBranguideCompress.pdf
+README.md
